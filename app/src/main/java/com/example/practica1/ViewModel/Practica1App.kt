@@ -1,11 +1,14 @@
 package com.example.practica1.ViewModel
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -25,9 +28,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun Act1(mainVM: MainViewModel, modifier: Modifier = Modifier) {
 
-    var changeColor by remember {
-        mutableStateOf(false)
-    }
+    var changeColor by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -36,12 +37,11 @@ fun Act1(mainVM: MainViewModel, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(text = "Práctica 1: Hilos y Corrutinas", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        
+        Text(text = "Actividad 3: Sincronización", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Botón para probar si la UI está bloqueada
-        // Intenta presionar este botón mientras se ejecuta cada proceso
+        // Botón para probar que la UI no se bloquea en ningún momento
         Button(
             onClick = { changeColor = !changeColor },
             colors = ButtonDefaults.buttonColors(
@@ -53,49 +53,55 @@ fun Act1(mainVM: MainViewModel, modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        Text(text = mainVM.resultState, fontWeight = FontWeight.Medium)
-        Text(text = "Contador 1: ${mainVM.countTime1} [s]")
-        Text(text = "Contador 2: ${mainVM.countTime2} [s]")
+        // Feedback del proceso
+        Text(
+            text = mainVM.resultState,
+            fontWeight = FontWeight.Bold,
+            color = if(mainVM.resultState.contains("Error")) Color.Red else Color.Black
+        )
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        // Visualizador del Archivo Simulado
+        Column(modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.LightGray, RoundedCornerShape(8.dp))
+            .padding(16.dp)) {
+            Text(text = "Contenido del Archivo:", fontWeight = FontWeight.SemiBold)
+            Text(text = mainVM.fileContent.ifEmpty { "[Vacío]" }, fontSize = 14.sp)
+        }
 
         Spacer(modifier = Modifier.height(20.dp))
         HorizontalDivider()
         Spacer(modifier = Modifier.height(20.dp))
 
-        // 1. PROGRAMACIÓN SECUENCIAL (BLOQUEANTE)
+        // PRUEBA 1: SIN SINCRONIZACIÓN
         Button(
-            onClick = { mainVM.bloqueoApp() },
+            onClick = { mainVM.testUnsafeAccess() },
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F))
         ) {
-            Text(text = "1. Bloqueo (Secuencial)")
+            Text(text = "1. Escribir SIN Sincronizar")
         }
-        Text("Congela la pantalla", fontSize = 12.sp)
+        Text("Genera colisión y lanza el error de acceso", fontSize = 12.sp)
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // 2. PROGRAMACIÓN CONCURRENTE (SERIAL)
-        Button(onClick = { mainVM.fetchData() }) {
-            Text(text = "2. Corrutina Secuencial")
-        }
-        Text("No congela, pero van en orden", fontSize = 12.sp)
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // 3. PROGRAMACIÓN CONCURRENTE (PARALELA)
+        // PRUEBA 2: CON SINCRONIZACIÓN
         Button(
-            onClick = { mainVM.fetchDataConcurrent() },
+            onClick = { mainVM.testSafeAccess() },
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF388E3C))
         ) {
-            Text(text = "3. Corrutina Concurrente")
+            Text(text = "2. Escribir CON Sincronizar (Mutex)")
         }
-        Text("No congela y van al mismo tiempo", fontSize = 12.sp)
+        Text("Los hilos se encolan y escriben en orden", fontSize = 12.sp)
 
         Spacer(modifier = Modifier.height(20.dp))
 
         Button(
-            onClick = { mainVM.cancelarContadores() },
+            onClick = { mainVM.resetearEstado() },
             colors = ButtonDefaults.buttonColors(containerColor = Color.Gray)
         ) {
-            Text(text = "Reiniciar / Cancelar")
+            Text(text = "Reiniciar / Limpiar Archivo")
         }
     }
 }
